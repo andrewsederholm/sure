@@ -1,0 +1,8 @@
+<%# Forecast (fork feature): edit an entry. %>
+<%= render DS::Dialog.new do |dialog| %>
+  <% dialog.with_header(title: t("forecasts.form.save")) %>
+  <% dialog.with_body do %>
+    <%= render "form", forecast: @forecast, entry: @entry,
+          url: forecast_entry_path(@entry), method: :patch %>
+  <% end %>
+<% end %>

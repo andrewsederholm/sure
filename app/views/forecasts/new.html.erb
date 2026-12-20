@@ -1,0 +1,16 @@
+<%# Forecast (fork feature): new forecast dialog (frame: modal) or full page. %>
+<% if turbo_frame_request? %>
+  <%= render DS::Dialog.new(width: "lg") do |dialog| %>
+    <% dialog.with_header(title: t("forecasts.index.new")) %>
+    <% dialog.with_body do %>
+      <%= render "form", forecast: @forecast, url: forecasts_path, method: :post %>
+    <% end %>
+  <% end %>
+<% else %>
+  <div class="max-w-2xl mx-auto py-8 px-4">
+    <header class="mb-6">
+      <h1 class="text-xl font-medium text-primary"><%= t("forecasts.index.new") %></h1>
+    </header>
+    <%= render "form", forecast: @forecast, url: forecasts_path, method: :post %>
+  </div>
+<% end %>

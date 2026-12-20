@@ -1,0 +1,101 @@
+<%# Forecast (fork feature): the sandbox detail page. Everything on this
+    page lives inside the Forecast — no accounts, no real entries. %>
+<div class="space-y-4 pb-6 lg:pb-12">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div class="min-w-0">
+      <div class="flex items-center gap-2">
+        <%= render DS::Link.new(icon: "chevron-left", variant: "ghost", href: forecasts_path, "aria-label": t("forecasts.show.back")) %>
+        <h1 class="text-xl font-medium text-primary truncate"><%= @forecast.name %></h1>
+      </div>
+      <p class="text-sm text-secondary mt-0.5 tabular-nums">
+        <%= t("forecasts.show.horizon_value",
+              start: l(@forecast.horizon_start, format: :short_with_year),
+              end: @forecast.end_date ? l(@forecast.end_date, format: :short_with_year) : t("forecasts.show.no_end")) %>
+      </p>
+    </div>
+    <div class="flex items-center gap-2">
+      <%= render DS::Link.new(text: t("forecasts.show.edit"), href: edit_forecast_path(@forecast), icon: "pencil", variant: "ghost", size: "sm") %>
+      <%= render DS::Button.new(icon: "trash-2", variant: "ghost", size: "sm",
+            href: forecast_path(@forecast), method: :delete,
+            confirm: t("forecasts.errors.confirm_delete", default: "Delete this forecast and everything in it?"),
+            aria_label: t("forecasts.show.delete")) %>
+    </div>
+  </header>
+
+  <% if @forecast.description.present? %>
+    <p class="text-sm text-secondary"><%= @forecast.description %></p>
+  <% end %>
+
+  <%# Horizon totals %>
+  <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+    <div class="bg-container rounded-xl shadow-border-xs px-5 py-4">
+      <p class="text-[11px] font-medium uppercase tracking-wide text-secondary"><%= t("forecasts.show.totals.income") %></p>
+      <p class="text-2xl font-medium text-success tabular-nums mt-1 privacy-sensitive"><%= format_money(@totals[:income]) %></p>
+    </div>
+    <div class="bg-container rounded-xl shadow-border-xs px-5 py-4">
+      <p class="text-[11px] font-medium uppercase tracking-wide text-secondary"><%= t("forecasts.show.totals.spending") %></p>
+      <p class="text-2xl font-medium text-primary tabular-nums mt-1 privacy-sensitive"><%= format_money(@totals[:spending]) %></p>
+    </div>
+    <div class="bg-container rounded-xl shadow-border-xs px-5 py-4">
+      <p class="text-[11px] font-medium uppercase tracking-wide text-secondary"><%= t("forecasts.show.totals.net") %></p>
+      <p class="text-2xl font-medium tabular-nums mt-1 privacy-sensitive <%= @totals[:net].negative? ? "text-primary" : "text-success" %>"><%= format_money(@totals[:net]) %></p>
+    </div>
+  </section>
+
+  <%# Month-by-month projection %>
+  <section class="bg-container rounded-xl shadow-border-xs">
+    <div class="px-4 py-3 border-b border-subdued flex items-center justify-between">
+      <h2 class="text-sm font-medium text-primary"><%= t("forecasts.show.projection") %></h2>
+    </div>
+    <% if @points.empty? %>
+      <p class="px-4 py-6 text-sm text-secondary"><%= t("forecasts.show.empty_projection") %></p>
+    <% else %>
+      <div class="max-h-96 overflow-y-auto">
+        <table class="w-full text-sm">
+          <thead class="sticky top-0 bg-container">
+            <tr class="text-xs font-medium text-secondary uppercase">
+              <th class="px-4 py-2 text-left"><%= t("forecasts.show.month") %></th>
+              <th class="px-4 py-2 text-right"><%= t("forecasts.show.income") %></th>
+              <th class="px-4 py-2 text-right"><%= t("forecasts.show.spending") %></th>
+              <th class="px-4 py-2 text-right"><%= t("forecasts.show.net") %></th>
+              <th class="px-4 py-2 text-right"><%= t("forecasts.show.balance") %></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-subdued">
+            <% @points.each do |point| %>
+              <tr>
+                <td class="px-4 py-2 text-primary"><%= l(point.month, format: "%B %Y") %></td>
+                <td class="px-4 py-2 text-right tabular-nums text-success privacy-sensitive"><%= format_money(point.income) %></td>
+                <td class="px-4 py-2 text-right tabular-nums text-primary privacy-sensitive"><%= format_money(point.spending) %></td>
+                <td class="px-4 py-2 text-right tabular-nums privacy-sensitive <%= point.net.negative? ? "text-primary" : "text-success" %>"><%= format_money(point.net) %></td>
+                <td class="px-4 py-2 text-right tabular-nums font-medium text-primary privacy-sensitive"><%= format_money(point.balance) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+  </section>
+
+  <%# The three child sections %>
+  <%= render "child_section",
+        title: t("forecasts.show.income_sources"),
+        new_path: new_forecast_forecast_income_source_path(@forecast),
+        collection: @income_sources,
+        frequency_key: "monthly",
+        delete_path_helper: :forecast_income_source %>
+
+  <%= render "child_section",
+        title: t("forecasts.show.recurring_payments"),
+        new_path: new_forecast_forecast_recurring_payment_path(@forecast),
+        collection: @recurring_payments,
+        frequency_key: "monthly",
+        delete_path_helper: :forecast_recurring_payment %>
+
+  <%= render "child_section",
+        title: t("forecasts.show.entries"),
+        new_path: new_forecast_forecast_entry_path(@forecast),
+        collection: @entries,
+        frequency_key: nil,
+        delete_path_helper: :forecast_entry %>
+</div>

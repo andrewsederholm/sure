@@ -1,0 +1,8 @@
+<%# Forecast (fork feature): edit an income source. %>
+<%= render DS::Dialog.new do |dialog| %>
+  <% dialog.with_header(title: t("forecasts.form.save")) %>
+  <% dialog.with_body do %>
+    <%= render "form", forecast: @forecast, income_source: @income_source,
+          url: forecast_income_source_path(@income_source), method: :patch %>
+  <% end %>
+<% end %>

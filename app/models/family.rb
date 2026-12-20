@@ -65,6 +65,10 @@ class Family < ApplicationRecord
 
   has_many :goals, dependent: :destroy
 
+  # Forecast (fork feature): sandbox for planning future money, standalone
+  # from the real ledger. See app/models/forecast.rb.
+  has_many :forecasts, dependent: :destroy
+
   # Net inflow into every depository account linked to any primary-currency
   # goal, over the given window. Transfers between linked accounts net to zero
   # because both sides of an internal move land inside the same account set;

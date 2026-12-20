@@ -1,0 +1,19 @@
+<%# locals: (forecast:, url: forecasts_path, method: :post) %>
+<%# Shared form for creating/editing a forecast. %>
+<%= styled_form_with model: forecast, url: url, method: method, class: "space-y-4" do |f| %>
+  <div class="space-y-3">
+    <%= f.text_field :name, label: t("forecasts.form.name"), autofocus: true, required: true %>
+    <%= f.text_area :description, label: t("forecasts.form.description"), rows: 2 %>
+    <div class="grid grid-cols-2 gap-3">
+      <%= f.date_field :start_date, label: t("forecasts.form.start_date") %>
+      <%= f.date_field :end_date, label: t("forecasts.form.end_date") %>
+    </div>
+    <%= f.select :currency,
+          Money::Currency.all_instances.map { |c| ["#{c.iso_code} — #{c.name}", c.iso_code] },
+          { label: t("forecasts.form.currency"), selected: forecast.currency.presence || Current.family.primary_currency_code } %>
+  </div>
+
+  <div class="flex justify-end pt-2">
+    <%= f.submit forecast.persisted? ? t("forecasts.form.save") : t("forecasts.form.create") %>
+  </div>
+<% end %>

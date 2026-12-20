@@ -514,6 +514,16 @@ Rails.application.routes.draw do
   resource :calendar, only: :show
   get "calendar/days/:date", to: "calendars#day", as: :calendar_day, constraints: { date: /\d{4}-\d{2}-\d{2}/ }
 
+  # Forecast (fork feature): sandbox for planning future money. Standalone
+  # from the real ledger — nothing under /forecasts touches accounts.
+  resources :forecasts do
+    # Member actions are shallow, so edit/update/destroy land on the
+    # conventional top-level paths; only new/create stay nested.
+    resources :forecast_income_sources, only: %i[new create edit update destroy], shallow: true
+    resources :forecast_recurring_payments, only: %i[new create edit update destroy], shallow: true
+    resources :forecast_entries, only: %i[new create edit update destroy], shallow: true
+  end
+
   # Family-wide investment hub, built on the Reports section framework.
   resource :portfolio, only: :show do
     patch :update_preferences

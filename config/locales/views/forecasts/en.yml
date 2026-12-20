@@ -1,0 +1,82 @@
+---
+en:
+  forecasts:
+    nav: Forecast
+    index:
+      title: Forecast
+      subtitle: Sandbox for planning future money. Nothing here touches your real accounts.
+      new: New forecast
+      empty: No forecasts yet. Create one to plan ahead.
+      open: Open
+      delete: Delete
+    form:
+      name: Name
+      description: Description
+      start_date: Start date
+      end_date: End date
+      currency: Currency
+      save: Save
+      create: Create forecast
+      cancel: Cancel
+    show:
+      title: Forecast
+      horizon: Horizon
+      horizon_value: "%{start} → %{end}"
+      no_end: open-ended
+      edit: Edit
+      delete: Delete
+      back: All forecasts
+      income_sources: Income sources
+      recurring_payments: Recurring payments
+      entries: Entries
+      projection: Projection
+      add: Add
+      nothing_yet: Nothing yet.
+      month: Month
+      income: Income
+      spending: Spending
+      net: Net
+      balance: Balance
+      totals:
+        income: Total income
+        spending: Total spending
+        net: Net
+      end_of_horizon: End of horizon
+      empty_projection: Nothing planned yet, so the projection stays flat.
+    income_source:
+      form:
+        name: Name
+        amount: Amount
+        frequency: Frequency
+        start_date: Starts
+        end_date: Ends (optional)
+        save: Save
+        create: Add income source
+      frequencies:
+        monthly: Monthly
+        yearly: Yearly
+        one_time: One-time
+    recurring_payment:
+      form:
+        name: Name
+        amount: Amount
+        frequency: Frequency
+        start_date: Starts
+        end_date: Ends (optional)
+        save: Save
+        create: Add recurring payment
+      frequencies:
+        monthly: Monthly
+        yearly: Yearly
+        one_time: One-time
+    entry:
+      form:
+        name: Name
+        amount: Amount
+        date: Date
+        note: Note
+        save: Save
+        create: Add entry
+      amount_help: Positive is income, negative is spending.
+    errors:
+      not_found: That forecast no longer exists.

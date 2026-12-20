@@ -1,0 +1,26 @@
+<%# locals: (forecast:, recurring_payment:, url:, method:) %>
+<%= styled_form_with model: recurring_payment, url: url, method: method, class: "space-y-4" do |f| %>
+  <div class="space-y-3">
+    <%= f.text_field :name, label: t("forecasts.recurring_payment.form.name"), autofocus: true, required: true %>
+    <%# The amount and its currency live on this row, not on an account: the
+        sandbox keeps its own money. %>
+    <%= f.money_field :amount, label: t("forecasts.recurring_payment.form.amount"), required: true,
+          currency_value_override: recurring_payment.currency.presence || forecast.currency,
+          default_currency: forecast.currency %>
+    <%= f.select :currency,
+          currency_picker_options_for_family(extra: recurring_payment.currency.presence || forecast.currency),
+          { label: t("forecasts.form.currency"), selected: recurring_payment.currency.presence || forecast.currency,
+            inline: true } %>
+    <%= f.select :frequency,
+          ForecastRecurringPayment::FREQUENCIES.map { |freq| [t("forecasts.recurring_payment.frequencies.#{freq}"), freq] },
+          { label: t("forecasts.recurring_payment.form.frequency"), selected: recurring_payment.frequency } %>
+    <div class="grid grid-cols-2 gap-3">
+      <%= f.date_field :start_date, label: t("forecasts.recurring_payment.form.start_date"), required: true %>
+      <%= f.date_field :end_date, label: t("forecasts.recurring_payment.form.end_date") %>
+    </div>
+  </div>
+
+  <div class="flex justify-end pt-2">
+    <%= f.submit recurring_payment.persisted? ? t("forecasts.form.save") : t("forecasts.recurring_payment.form.create") %>
+  </div>
+<% end %>

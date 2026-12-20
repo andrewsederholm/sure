@@ -1,0 +1,49 @@
+<%# locals: (title:, new_path:, collection:, frequency_key:, delete_path_helper: nil) %>
+<%# Generic child section: a titled panel listing rows of one child type. %>
+<section class="bg-container rounded-xl shadow-border-xs">
+  <div class="px-4 py-3 border-b border-subdued flex items-center justify-between">
+    <h2 class="text-sm font-medium text-primary"><%= title %></h2>
+    <%= render DS::Link.new(text: t("forecasts.show.add"), href: new_path, icon: "plus", variant: "ghost", size: "sm", frame: :modal) %>
+  </div>
+
+  <% if collection.empty? %>
+    <p class="px-4 py-4 text-sm text-secondary"><%= t("forecasts.show.nothing_yet") %></p>
+  <% else %>
+    <ul class="divide-y divide-subdued">
+      <% collection.each do |row| %>
+        <% row_kind = row.class.name.demodulize.underscore %>
+        <li class="px-4 py-2.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-sm text-primary truncate"><%= row.name %></p>
+            <% if frequency_key %>
+              <p class="text-xs text-secondary tabular-nums">
+                <%= t("forecasts.#{row_kind.pluralize}.frequencies.#{row.frequency}") %>
+                <% if row.start_date %>
+                  · <%= t("forecasts.income_source.form.start_date") %> <%= l(row.start_date, format: :short_with_year) %>
+                <% end %>
+                <% if row.end_date %>
+                  · <%= t("forecasts.income_source.form.end_date") %> <%= l(row.end_date, format: :short_with_year) %>
+                <% end %>
+              </p>
+            <% else %>
+              <p class="text-xs text-secondary tabular-nums">
+                <%= l(row.date, format: :short_with_year) %>
+                <% if row.note.present? %>· <%= row.note %><% end %>
+              </p>
+            <% end %>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-sm tabular-nums font-medium privacy-sensitive <%= row.amount.to_d.negative? ? "text-primary" : "text-success" %>">
+              <%= format_money(Money.new(row.amount.to_d, row.currency)) %>
+            </span>
+            <%= render DS::Button.new(icon: "trash-2", variant: "ghost", size: "sm",
+                  href: delete_path_helper ? send("#{delete_path_helper}_path", row) : "#",
+                  method: :delete,
+                  confirm: t("defaults.common.delete_confirm", default: "Remove this?"),
+                  aria_label: t("defaults.common.delete", default: "Delete")) %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

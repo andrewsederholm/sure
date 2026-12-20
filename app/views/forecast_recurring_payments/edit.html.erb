@@ -1,0 +1,8 @@
+<%# Forecast (fork feature): edit a recurring payment. %>
+<%= render DS::Dialog.new do |dialog| %>
+  <% dialog.with_header(title: t("forecasts.form.save")) %>
+  <% dialog.with_body do %>
+    <%= render "form", forecast: @forecast, recurring_payment: @recurring_payment,
+          url: forecast_recurring_payment_path(@recurring_payment), method: :patch %>
+  <% end %>
+<% end %>

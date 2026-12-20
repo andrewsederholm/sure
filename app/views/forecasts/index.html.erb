@@ -1,0 +1,29 @@
+<%# Forecast (fork feature): the sandbox index. Standalone from the real
+    ledger — nothing listed here is an account or an entry. %>
+<div class="space-y-4 pb-6 lg:pb-12">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-medium text-primary"><%= t(".title") %></h1>
+      <p class="text-sm text-secondary mt-0.5"><%= t(".subtitle") %></p>
+    </div>
+    <%= render DS::Link.new(text: t(".new"), href: new_forecast_path, icon: "plus", variant: "primary", frame: :modal) %>
+  </header>
+
+  <% if @forecasts.empty? %>
+    <div class="bg-container rounded-xl shadow-border-xs py-16">
+      <div class="flex flex-col items-center text-center max-w-md mx-auto px-6">
+        <div class="w-20 h-20 rounded-full bg-surface-inset flex items-center justify-center mb-4 text-secondary">
+          <%= icon("trending-up", size: "2xl") %>
+        </div>
+        <p class="text-sm text-secondary leading-relaxed mb-4"><%= t(".empty") %></p>
+        <%= render DS::Link.new(text: t(".new"), href: new_forecast_path, icon: "plus", variant: "primary", frame: :modal) %>
+      </div>
+    </div>
+  <% else %>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <% @forecasts.each do |forecast| %>
+        <%= render "forecast_card", forecast: forecast %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

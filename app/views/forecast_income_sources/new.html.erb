@@ -1,0 +1,18 @@
+<%# Forecast (fork feature): add an income source to a forecast. %>
+<% if turbo_frame_request? %>
+  <%= render DS::Dialog.new do |dialog| %>
+    <% dialog.with_header(title: t("forecasts.income_source.form.create")) %>
+    <% dialog.with_body do %>
+      <%= render "form", forecast: @forecast, income_source: @income_source,
+            url: forecast_forecast_income_sources_path(@forecast), method: :post %>
+    <% end %>
+  <% end %>
+<% else %>
+  <div class="max-w-2xl mx-auto py-8 px-4">
+    <header class="mb-6">
+      <h1 class="text-xl font-medium text-primary"><%= t("forecasts.income_source.form.create") %></h1>
+    </header>
+    <%= render "form", forecast: @forecast, income_source: @income_source,
+          url: forecast_forecast_income_sources_path(@forecast), method: :post %>
+  </div>
+<% end %>

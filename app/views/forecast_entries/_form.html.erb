@@ -1,0 +1,22 @@
+<%# locals: (forecast:, entry:, url:, method:) %>
+<%= styled_form_with model: entry, url: url, method: method, class: "space-y-4" do |f| %>
+  <div class="space-y-3">
+    <%= f.text_field :name, label: t("forecasts.entry.form.name"), autofocus: true, required: true %>
+    <%# The amount and its currency live on this row, not on an account: the
+        sandbox keeps its own money. %>
+    <%= f.money_field :amount, label: t("forecasts.entry.form.amount"), required: true,
+          currency_value_override: entry.currency.presence || forecast.currency,
+          default_currency: forecast.currency %>
+    <%= f.select :currency,
+          currency_picker_options_for_family(extra: entry.currency.presence || forecast.currency),
+          { label: t("forecasts.form.currency"), selected: entry.currency.presence || forecast.currency,
+            inline: true } %>
+    <p class="text-xs text-secondary -mt-1"><%= t("forecasts.entry.amount_help") %></p>
+    <%= f.date_field :date, label: t("forecasts.entry.form.date"), required: true %>
+    <%= f.text_area :note, label: t("forecasts.entry.form.note"), rows: 2 %>
+  </div>
+
+  <div class="flex justify-end pt-2">
+    <%= f.submit entry.persisted? ? t("forecasts.form.save") : t("forecasts.entry.form.create") %>
+  </div>
+<% end %>

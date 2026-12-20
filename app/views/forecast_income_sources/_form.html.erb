@@ -1,0 +1,26 @@
+<%# locals: (forecast:, income_source:, url:, method:) %>
+<%= styled_form_with model: income_source, url: url, method: method, class: "space-y-4" do |f| %>
+  <div class="space-y-3">
+    <%= f.text_field :name, label: t("forecasts.income_source.form.name"), autofocus: true, required: true %>
+    <%# The amount and its currency live on this row, not on an account: the
+        sandbox keeps its own money. %>
+    <%= f.money_field :amount, label: t("forecasts.income_source.form.amount"), required: true,
+          currency_value_override: income_source.currency.presence || forecast.currency,
+          default_currency: forecast.currency %>
+    <%= f.select :currency,
+          currency_picker_options_for_family(extra: income_source.currency.presence || forecast.currency),
+          { label: t("forecasts.form.currency"), selected: income_source.currency.presence || forecast.currency,
+            inline: true } %>
+    <%= f.select :frequency,
+          ForecastIncomeSource::FREQUENCIES.map { |freq| [t("forecasts.income_source.frequencies.#{freq}"), freq] },
+          { label: t("forecasts.income_source.form.frequency"), selected: income_source.frequency } %>
+    <div class="grid grid-cols-2 gap-3">
+      <%= f.date_field :start_date, label: t("forecasts.income_source.form.start_date"), required: true %>
+      <%= f.date_field :end_date, label: t("forecasts.income_source.form.end_date") %>
+    </div>
+  </div>
+
+  <div class="flex justify-end pt-2">
+    <%= f.submit income_source.persisted? ? t("forecasts.form.save") : t("forecasts.income_source.form.create") %>
+  </div>
+<% end %>

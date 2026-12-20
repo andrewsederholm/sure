@@ -1,0 +1,34 @@
+<%# locals: (forecast:) %>
+<%# One forecast card: name, horizon, the three child counts, open + delete. %>
+<div class="bg-container rounded-xl shadow-border-xs p-5 flex flex-col gap-3">
+  <div class="flex items-start justify-between gap-2">
+    <div class="min-w-0">
+      <h2 class="text-base font-medium text-primary truncate">
+        <%= link_to forecast.name, forecast_path(forecast), class: "hover:underline" %>
+      </h2>
+      <p class="text-xs text-secondary mt-0.5 tabular-nums">
+        <%= t("forecasts.show.horizon_value",
+              start: l(forecast.horizon_start, format: :short_with_year),
+              end: forecast.end_date ? l(forecast.end_date, format: :short_with_year) : t("forecasts.show.no_end")) %>
+      </p>
+    </div>
+    <%= render DS::Button.new(icon: "trash-2", variant: "ghost", size: "sm",
+          href: forecast_path(forecast), method: :delete,
+          confirm: t("defaults.common.delete_confirm", default: "Delete this forecast?"),
+          aria_label: t("forecasts.index.delete")) %>
+  </div>
+
+  <% if forecast.description.present? %>
+    <p class="text-sm text-secondary line-clamp-2"><%= forecast.description %></p>
+  <% end %>
+
+  <div class="flex items-center gap-4 text-xs text-secondary tabular-nums">
+    <span><%= forecast.income_sources.count %> <%= t("forecasts.show.income_sources", count: forecast.income_sources.count, default: "income sources") %></span>
+    <span><%= forecast.recurring_payments.count %> <%= t("forecasts.show.recurring_payments") %></span>
+    <span><%= forecast.entries.count %> <%= t("forecasts.show.entries") %></span>
+  </div>
+
+  <div class="mt-auto pt-1">
+    <%= render DS::Link.new(text: t("forecasts.index.open"), href: forecast_path(forecast), icon: "chevron-right", variant: "ghost", size: "sm") %>
+  </div>
+</div>
