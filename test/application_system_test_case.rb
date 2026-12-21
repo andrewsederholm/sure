@@ -1,5 +1,6 @@
 require "test_helper"
 require "socket"
+require Rails.root.join("test/support/capybara_chrome_158_reset").to_s
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   DEFAULT_VIEWPORT_WIDTH = 1400

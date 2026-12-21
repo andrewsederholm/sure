@@ -43,130 +43,130 @@ class Forecast::Projection
   end
 
   private
-  def build_points
-    months = horizon_months
-    return [] if months.empty?
+    def build_points
+      months = horizon_months
+      return [] if months.empty?
 
-    flows = Hash.new { |h, k| h[k] = { income: BigDecimal("0"), spending: BigDecimal("0") } }
+      flows = Hash.new { |h, k| h[k] = { income: BigDecimal("0"), spending: BigDecimal("0") } }
 
-    forecast.income_sources.each { |source| add_source_occurrences(flows, source) }
-    forecast.recurring_payments.each { |payment| add_source_occurrences(flows, payment, sign: -1) }
-    forecast.entries.each { |entry| add_entry(flows, entry) }
+      forecast.income_sources.each { |source| add_source_occurrences(flows, source) }
+      forecast.recurring_payments.each { |payment| add_source_occurrences(flows, payment, sign: -1) }
+      forecast.entries.each { |entry| add_entry(flows, entry) }
 
-    balance = Money.new(0, forecast.currency)
-    months.map do |month|
-      month_flows = flows[month]
-      income = Money.new(month_flows[:income], forecast.currency)
-      spending = Money.new(month_flows[:spending], forecast.currency)
-      balance += income - spending
-      MonthPoint.new(month:, income:, spending:, net: income - spending, balance:)
-    end
-  end
-
-  def horizon_months
-    start_month = forecast.horizon_start.beginning_of_month
-    end_month = forecast.horizon_end.beginning_of_month
-    return [] if end_month < start_month
-
-    (start_month..end_month).map { |d| d.beginning_of_month }.uniq
-  end
-
-  # Occurrences of a recurring/one-time source within the horizon.
-  # Income sources add (+), payments subtract (-).
-  def add_source_occurrences(flows, source, sign: 1)
-    occurrence_dates(source).each do |date|
-      month = date.beginning_of_month
-      next unless horizon_covers?(month)
-
-      if sign.positive?
-        flows[month][:income] += source.amount.to_d
-      else
-        flows[month][:spending] += source.amount.to_d
+      balance = Money.new(0, forecast.currency)
+      months.map do |month|
+        month_flows = flows[month]
+        income = Money.new(month_flows[:income], forecast.currency)
+        spending = Money.new(month_flows[:spending], forecast.currency)
+        balance += income - spending
+        MonthPoint.new(month:, income:, spending:, net: income - spending, balance:)
       end
     end
-  end
 
-  def add_entry(flows, entry)
-    month = entry.date&.beginning_of_month
-    return unless month && horizon_covers?(month)
+    def horizon_months
+      start_month = forecast.horizon_start.beginning_of_month
+      end_month = forecast.horizon_end.beginning_of_month
+      return [] if end_month < start_month
 
-    amount = entry.amount.to_d
-    if amount.positive?
-      flows[month][:income] += amount
-    else
-      flows[month][:spending] += -amount
+      (start_month..end_month).map { |d| d.beginning_of_month }.uniq
     end
-  end
 
-  def horizon_covers?(month)
-    month >= forecast.horizon_start.beginning_of_month &&
-      month <= forecast.horizon_end.beginning_of_month
-  end
+    # Occurrences of a recurring/one-time source within the horizon.
+    # Income sources add (+), payments subtract (-).
+    def add_source_occurrences(flows, source, sign: 1)
+      occurrence_dates(source).each do |date|
+        month = date.beginning_of_month
+        next unless horizon_covers?(month)
 
-  # The dates a source actually pays out inside the horizon.
-  def occurrence_dates(source)
-    return [] if source.amount.to_d.zero?
-
-    case source.frequency
-    when "monthly" then monthly_dates(source)
-    when "yearly" then yearly_dates(source)
-    when "one_time" then one_time_dates(source)
-    else []
+        if sign.positive?
+          flows[month][:income] += source.amount.to_d
+        else
+          flows[month][:spending] += source.amount.to_d
+        end
+      end
     end
-  end
 
-  def monthly_dates(source)
-    start = source.start_date || forecast.horizon_start
-    return [] if start.blank?
+    def add_entry(flows, entry)
+      month = entry.date&.beginning_of_month
+      return unless month && horizon_covers?(month)
 
-    last = source.end_date || forecast.horizon_end
-    return [] if last.blank? || last < start
-
-    first_month = [start.beginning_of_month, forecast.horizon_start.beginning_of_month].max
-    last_month = [last.beginning_of_month, forecast.horizon_end.beginning_of_month].min
-    return [] if last_month < first_month
-
-    months = []
-    cursor = first_month
-    while cursor <= last_month
-      months << safe_day(cursor, start)
-      cursor = (cursor.end_of_month + 1.day).beginning_of_month
+      amount = entry.amount.to_d
+      if amount.positive?
+        flows[month][:income] += amount
+      else
+        flows[month][:spending] += -amount
+      end
     end
-    months
-  end
 
-  def yearly_dates(source)
-    start = source.start_date || forecast.horizon_start
-    return [] if start.blank?
-
-    last = source.end_date || forecast.horizon_end
-    return [] if last.blank? || last < start
-
-    horizon_first = forecast.horizon_start.beginning_of_month
-    horizon_last = forecast.horizon_end.beginning_of_month
-
-    dates = []
-    year = start.year
-    while Date.new(year, start.month, 1) <= last
-      candidate = safe_day(Date.new(year, start.month, 1), start)
-      month = candidate.beginning_of_month
-      dates << candidate if month >= horizon_first && month <= horizon_last
-      year += 1
+    def horizon_covers?(month)
+      month >= forecast.horizon_start.beginning_of_month &&
+        month <= forecast.horizon_end.beginning_of_month
     end
-    dates
-  end
 
-  def one_time_dates(source)
-    date = source.start_date
-    return [] if date.blank? || !horizon_covers?(date.beginning_of_month)
+    # The dates a source actually pays out inside the horizon.
+    def occurrence_dates(source)
+      return [] if source.amount.to_d.zero?
 
-    [date]
-  end
+      case source.frequency
+      when "monthly" then monthly_dates(source)
+      when "yearly" then yearly_dates(source)
+      when "one_time" then one_time_dates(source)
+      else []
+      end
+    end
 
-  # Clamps a day-of-month into a month (Jan 31 -> Feb 28/29 style).
-  def safe_day(month, reference)
-    day = reference.day
-    days_in_month = Date.new(month.year, month.month, -1).day
-    Date.new(month.year, month.month, [day, days_in_month].min)
-  end
+    def monthly_dates(source)
+      start = source.start_date || forecast.horizon_start
+      return [] if start.blank?
+
+      last = source.end_date || forecast.horizon_end
+      return [] if last.blank? || last < start
+
+      first_month = [ start.beginning_of_month, forecast.horizon_start.beginning_of_month ].max
+      last_month = [ last.beginning_of_month, forecast.horizon_end.beginning_of_month ].min
+      return [] if last_month < first_month
+
+      months = []
+      cursor = first_month
+      while cursor <= last_month
+        months << safe_day(cursor, start)
+        cursor = (cursor.end_of_month + 1.day).beginning_of_month
+      end
+      months
+    end
+
+    def yearly_dates(source)
+      start = source.start_date || forecast.horizon_start
+      return [] if start.blank?
+
+      last = source.end_date || forecast.horizon_end
+      return [] if last.blank? || last < start
+
+      horizon_first = forecast.horizon_start.beginning_of_month
+      horizon_last = forecast.horizon_end.beginning_of_month
+
+      dates = []
+      year = start.year
+      while Date.new(year, start.month, 1) <= last
+        candidate = safe_day(Date.new(year, start.month, 1), start)
+        month = candidate.beginning_of_month
+        dates << candidate if month >= horizon_first && month <= horizon_last
+        year += 1
+      end
+      dates
+    end
+
+    def one_time_dates(source)
+      date = source.start_date
+      return [] if date.blank? || !horizon_covers?(date.beginning_of_month)
+
+      [ date ]
+    end
+
+    # Clamps a day-of-month into a month (Jan 31 -> Feb 28/29 style).
+    def safe_day(month, reference)
+      day = reference.day
+      days_in_month = Date.new(month.year, month.month, -1).day
+      Date.new(month.year, month.month, [ day, days_in_month ].min)
+    end
 end

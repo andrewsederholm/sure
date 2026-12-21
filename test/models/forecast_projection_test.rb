@@ -21,7 +21,7 @@ class ForecastProjectionTest < ActiveSupport::TestCase
     points = @forecast.projection.points
 
     assert_equal 3, points.size
-    assert_equal [3200.0, 6400.0, 9600.0], points.map { |p| p.balance.to_f }
+    assert_equal [ 3200.0, 6400.0, 9600.0 ], points.map { |p| p.balance.to_f }
   end
 
   test "one-time income lands only in its month" do
@@ -41,14 +41,14 @@ class ForecastProjectionTest < ActiveSupport::TestCase
 
     # The horizon still spans Jan-Mar, but no spending lands in those months.
     balances = @forecast.projection.points.map { |p| p.balance.to_f }
-    assert_equal [0.0, 0.0, 0.0], balances
+    assert_equal [ 0.0, 0.0, 0.0 ], balances
   end
 
   test "an empty forecast still produces one point per month in the horizon" do
     points = @forecast.projection.points
 
     assert_equal 3, points.size
-    assert_equal [0.0, 0.0, 0.0], points.map { |p| p.balance.to_f }
+    assert_equal [ 0.0, 0.0, 0.0 ], points.map { |p| p.balance.to_f }
   end
 
   test "negative entries subtract from the balance" do
@@ -60,7 +60,7 @@ class ForecastProjectionTest < ActiveSupport::TestCase
     points = @forecast.projection.points
 
     # Jan-May: -1000/mo; June: -1000 - 2400; July: -1000
-    assert_equal [-1000.0, -2000.0, -3000.0, -4000.0, -5000.0, -8400.0, -9400.0],
+    assert_equal [ -1000.0, -2000.0, -3000.0, -4000.0, -5000.0, -8400.0, -9400.0 ],
       points.map { |p| p.balance.to_f }
   end
 end
