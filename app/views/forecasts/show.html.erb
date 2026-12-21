@@ -42,7 +42,7 @@
     </div>
   </section>
 
-  <%# Month-by-month projection %>
+  <%# Month-by-month projection with expandable detail %>
   <section class="bg-container rounded-xl shadow-border-xs">
     <div class="px-4 py-3 border-b border-subdued flex items-center justify-between">
       <h2 class="text-sm font-medium text-primary"><%= t("forecasts.show.projection") %></h2>
@@ -50,29 +50,49 @@
     <% if @points.empty? %>
       <p class="px-4 py-6 text-sm text-secondary"><%= t("forecasts.show.empty_projection") %></p>
     <% else %>
-      <div class="max-h-96 overflow-y-auto">
-        <table class="w-full text-sm">
-          <thead class="sticky top-0 bg-container">
-            <tr class="text-xs font-medium text-secondary uppercase">
-              <th class="px-4 py-2 text-left"><%= t("forecasts.show.month") %></th>
-              <th class="px-4 py-2 text-right"><%= t("forecasts.show.income") %></th>
-              <th class="px-4 py-2 text-right"><%= t("forecasts.show.spending") %></th>
-              <th class="px-4 py-2 text-right"><%= t("forecasts.show.net") %></th>
-              <th class="px-4 py-2 text-right"><%= t("forecasts.show.balance") %></th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-subdued">
-            <% @points.each do |point| %>
-              <tr>
-                <td class="px-4 py-2 text-primary"><%= l(point.month, format: "%B %Y") %></td>
-                <td class="px-4 py-2 text-right tabular-nums text-success privacy-sensitive"><%= format_money(point.income) %></td>
-                <td class="px-4 py-2 text-right tabular-nums text-primary privacy-sensitive"><%= format_money(point.spending) %></td>
-                <td class="px-4 py-2 text-right tabular-nums privacy-sensitive <%= point.net.negative? ? "text-primary" : "text-success" %>"><%= format_money(point.net) %></td>
-                <td class="px-4 py-2 text-right tabular-nums font-medium text-primary privacy-sensitive"><%= format_money(point.balance) %></td>
-              </tr>
+      <div class="divide-y divide-subdued">
+        <% @points.each_with_index do |point, idx| %>
+          <% detail_id = "projection-month-#{idx}" %>
+          <button type="button"
+                  class="w-full px-4 py-2.5 flex items-center justify-between gap-3 text-sm hover:bg-container-hover transition-colors"
+                  data-controller="row-expander"
+                  data-action="row-expander#toggle"
+                  aria-expanded="false"
+                  aria-controls="<%= detail_id %>">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="lucide lucide-chevron-right transition-transform" aria-hidden="true"></span>
+              <span class="font-medium text-primary"><%= l(point.month, format: "%B %Y") %></span>
+            </div>
+            <div class="flex items-center gap-4 shrink-0 text-right tabular-nums">
+              <span class="text-success privacy-sensitive"><%= format_money(point.income) %></span>
+              <span class="text-primary privacy-sensitive"><%= format_money(point.spending) %></span>
+              <span class="font-medium text-primary privacy-sensitive"><%= format_money(point.balance) %></span>
+            </div>
+          </button>
+          <div id="<%= detail_id %>" hidden class="px-4 pb-3">
+            <% if point.events.empty? %>
+              <p class="text-xs text-secondary py-2"><%= t("forecasts.show.no_events") %></p>
+            <% else %>
+              <ul class="divide-y divide-subdued">
+                <% point.events.each do |event| %>
+                  <li class="py-2 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <p class="text-sm text-primary truncate"><%= event.name %></p>
+                      <p class="text-xs text-secondary tabular-nums">
+                        <%= l(event.date, format: :short_with_year) %>
+                        · <%= t("forecasts.show.event_kind.#{event.kind}") %>
+                      </p>
+                    </div>
+                    <div class="text-right shrink-0 tabular-nums">
+                      <p class="text-sm font-medium <%= event.amount.negative? ? "text-primary" : "text-success" %> privacy-sensitive"><%= format_money(event.amount) %></p>
+                      <p class="text-xs text-secondary privacy-sensitive"><%= t("forecasts.show.balance_after") %> <%= format_money(event.balance_after) %></p>
+                    </div>
+                  </li>
+                <% end %>
+              </ul>
             <% end %>
-          </tbody>
-        </table>
+          </div>
+        <% end %>
       </div>
     <% end %>
   </section>

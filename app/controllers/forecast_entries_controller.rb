@@ -2,6 +2,8 @@
 # "Paris trip, June 2027, -2400". Standalone from the real ledger: nothing
 # here references an Account.
 class ForecastEntriesController < ApplicationController
+  include StreamExtensions
+
   before_action :set_forecast, only: %i[new create]
   before_action :set_entry, only: %i[edit update destroy]
   rescue_from ActiveRecord::RecordNotFound, with: :not_found
@@ -14,7 +16,7 @@ class ForecastEntriesController < ApplicationController
     @entry = @forecast.entries.new(entry_params)
 
     if @entry.save
-      redirect_to forecast_path(@forecast), notice: t(".success")
+      frame_redirect_to forecast_path(@forecast), notice: t(".success")
     else
       render :new, status: :unprocessable_entity
     end
@@ -25,7 +27,7 @@ class ForecastEntriesController < ApplicationController
 
   def update
     if @entry.update(entry_params)
-      redirect_to forecast_path(@forecast), notice: t(".success")
+      frame_redirect_to forecast_path(@forecast), notice: t(".success")
     else
       render :edit, status: :unprocessable_entity
     end
@@ -33,7 +35,7 @@ class ForecastEntriesController < ApplicationController
 
   def destroy
     @entry.destroy!
-    redirect_to forecast_path(@forecast), notice: t(".success")
+    frame_redirect_to forecast_path(@forecast), notice: t(".success")
   end
 
   private

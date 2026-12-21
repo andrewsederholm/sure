@@ -2,6 +2,8 @@
 # sandbox. Standalone from the real ledger: nothing here references an
 # Account.
 class ForecastRecurringPaymentsController < ApplicationController
+  include StreamExtensions
+
   before_action :set_forecast, only: %i[new create]
   before_action :set_recurring_payment, only: %i[edit update destroy]
   rescue_from ActiveRecord::RecordNotFound, with: :not_found
@@ -18,7 +20,7 @@ class ForecastRecurringPaymentsController < ApplicationController
     @recurring_payment = @forecast.recurring_payments.new(recurring_payment_params)
 
     if @recurring_payment.save
-      redirect_to forecast_path(@forecast), notice: t(".success")
+      frame_redirect_to forecast_path(@forecast), notice: t(".success")
     else
       render :new, status: :unprocessable_entity
     end
@@ -29,7 +31,7 @@ class ForecastRecurringPaymentsController < ApplicationController
 
   def update
     if @recurring_payment.update(recurring_payment_params)
-      redirect_to forecast_path(@forecast), notice: t(".success")
+      frame_redirect_to forecast_path(@forecast), notice: t(".success")
     else
       render :edit, status: :unprocessable_entity
     end
@@ -37,7 +39,7 @@ class ForecastRecurringPaymentsController < ApplicationController
 
   def destroy
     @recurring_payment.destroy!
-    redirect_to forecast_path(@forecast), notice: t(".success")
+    frame_redirect_to forecast_path(@forecast), notice: t(".success")
   end
 
   private

@@ -1,6 +1,8 @@
 # Forecast (fork feature): planned income streams inside a Forecast sandbox.
 # Standalone from the real ledger: nothing here references an Account.
 class ForecastIncomeSourcesController < ApplicationController
+  include StreamExtensions
+
   before_action :set_forecast, only: %i[new create]
   before_action :set_income_source, only: %i[edit update destroy]
   rescue_from ActiveRecord::RecordNotFound, with: :not_found
@@ -17,7 +19,7 @@ class ForecastIncomeSourcesController < ApplicationController
     @income_source = @forecast.income_sources.new(income_source_params)
 
     if @income_source.save
-      redirect_to forecast_path(@forecast), notice: t(".success")
+      frame_redirect_to forecast_path(@forecast), notice: t(".success")
     else
       render :new, status: :unprocessable_entity
     end
@@ -28,7 +30,7 @@ class ForecastIncomeSourcesController < ApplicationController
 
   def update
     if @income_source.update(income_source_params)
-      redirect_to forecast_path(@forecast), notice: t(".success")
+      frame_redirect_to forecast_path(@forecast), notice: t(".success")
     else
       render :edit, status: :unprocessable_entity
     end
@@ -36,7 +38,7 @@ class ForecastIncomeSourcesController < ApplicationController
 
   def destroy
     @income_source.destroy!
-    redirect_to forecast_path(@forecast), notice: t(".success")
+    frame_redirect_to forecast_path(@forecast), notice: t(".success")
   end
 
   private

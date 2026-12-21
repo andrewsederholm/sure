@@ -43,6 +43,12 @@ en:
         net: Net
       end_of_horizon: End of horizon
       empty_projection: Nothing planned yet, so the projection stays flat.
+      balance_after: Balance after
+      no_events: No events this month
+      event_kind:
+        income_source: Income
+        recurring_payment: Payment
+        entry: Entry
     income_source:
       form:
         name: Name
