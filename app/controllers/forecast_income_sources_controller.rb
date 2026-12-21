@@ -54,6 +54,6 @@ class ForecastIncomeSourcesController < ApplicationController
     end
 
     def income_source_params
-      params.require(:forecast_income_source).permit(:name, :amount, :currency, :frequency, :start_date, :end_date)
+      params.require(:forecast_income_source).permit(:name, :amount, :currency, :frequency, :interval_days, :start_date, :end_date)
     end
 end

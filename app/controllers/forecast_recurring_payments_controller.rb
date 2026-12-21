@@ -55,6 +55,6 @@ class ForecastRecurringPaymentsController < ApplicationController
     end
 
     def recurring_payment_params
-      params.require(:forecast_recurring_payment).permit(:name, :amount, :currency, :frequency, :start_date, :end_date)
+      params.require(:forecast_recurring_payment).permit(:name, :amount, :currency, :frequency, :interval_days, :start_date, :end_date)
     end
 end

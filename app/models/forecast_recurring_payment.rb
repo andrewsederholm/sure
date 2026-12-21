@@ -2,7 +2,7 @@
 # car payment. Same shape as ForecastIncomeSource, opposite sign of money:
 # the projection subtracts these.
 class ForecastRecurringPayment < ApplicationRecord
-  FREQUENCIES = %w[monthly yearly one_time].freeze
+  FREQUENCIES = %w[monthly yearly weekly biweekly one_time days].freeze
 
   include Monetizable
 
@@ -11,11 +11,13 @@ class ForecastRecurringPayment < ApplicationRecord
   monetize :amount
 
   before_validation :default_currency
+  before_validation :apply_frequency_schedule
 
   validates :name, presence: true, length: { maximum: 255 }
   validates :amount, numericality: { greater_than_or_equal_to: 0 }
   validates :currency, presence: true
   validates :frequency, inclusion: { in: FREQUENCIES }
+  validates :interval_days, numericality: { greater_than: 0 }, allow_nil: true
   validate :end_not_before_start
 
   scope :ordered, -> { order(:name) }
@@ -30,6 +32,10 @@ class ForecastRecurringPayment < ApplicationRecord
   private
     def default_currency
       self.currency = forecast&.currency.presence || Current.family&.primary_currency_code || "USD"
+    end
+
+    def apply_frequency_schedule
+      Forecast::FrequencySchedule.apply(self, frequency:, interval_days:)
     end
 
     def end_not_before_start

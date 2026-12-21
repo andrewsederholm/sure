@@ -5,9 +5,12 @@
 # frequency drives the projection:
 #   monthly   every month from start_date through end_date (nil end = open)
 #   yearly    every year on the same month/day
+#   weekly    every week from start_date through end_date
+#   biweekly  every two weeks from start_date through end_date
 #   one_time  a single payment on start_date
+#   days      every N days (interval_days controls the N)
 class ForecastIncomeSource < ApplicationRecord
-  FREQUENCIES = %w[monthly yearly one_time].freeze
+  FREQUENCIES = %w[monthly yearly weekly biweekly one_time days].freeze
 
   include Monetizable
 
@@ -16,11 +19,13 @@ class ForecastIncomeSource < ApplicationRecord
   monetize :amount
 
   before_validation :default_currency
+  before_validation :apply_frequency_schedule
 
   validates :name, presence: true, length: { maximum: 255 }
   validates :amount, numericality: { greater_than_or_equal_to: 0 }
   validates :currency, presence: true
   validates :frequency, inclusion: { in: FREQUENCIES }
+  validates :interval_days, numericality: { greater_than: 0 }, allow_nil: true
   validate :end_not_before_start
 
   scope :ordered, -> { order(:name) }
@@ -35,6 +40,10 @@ class ForecastIncomeSource < ApplicationRecord
   private
     def default_currency
       self.currency = forecast&.currency.presence || Current.family&.primary_currency_code || "USD"
+    end
+
+    def apply_frequency_schedule
+      Forecast::FrequencySchedule.apply(self, frequency:, interval_days:)
     end
 
     def end_not_before_start

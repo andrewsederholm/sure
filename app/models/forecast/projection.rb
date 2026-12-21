@@ -110,6 +110,9 @@ class Forecast::Projection
       case source.frequency
       when "monthly" then monthly_dates(source)
       when "yearly" then yearly_dates(source)
+      when "weekly" then interval_dates(source, 7)
+      when "biweekly" then interval_dates(source, 14)
+      when "days" then interval_dates(source, source.interval_days || 7)
       when "one_time" then one_time_dates(source)
       else []
       end
@@ -161,6 +164,27 @@ class Forecast::Projection
       return [] if date.blank? || !horizon_covers?(date.beginning_of_month)
 
       [ date ]
+    end
+
+    # Generates dates at a fixed interval (in days) from start_date through end_date.
+    def interval_dates(source, interval_days)
+      start = source.start_date || forecast.horizon_start
+      return [] if start.blank? || interval_days <= 0
+
+      last = source.end_date || forecast.horizon_end
+      return [] if last.blank? || last < start
+
+      horizon_first = forecast.horizon_start.beginning_of_month
+      horizon_last = forecast.horizon_end.beginning_of_month
+
+      dates = []
+      current = start
+      while current <= last
+        month = current.beginning_of_month
+        dates << current if month >= horizon_first && month <= horizon_last
+        current += interval_days
+      end
+      dates
     end
 
     # Clamps a day-of-month into a month (Jan 31 -> Feb 28/29 style).
