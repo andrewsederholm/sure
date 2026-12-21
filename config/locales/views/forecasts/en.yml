@@ -55,7 +55,17 @@ en:
       frequencies:
         monthly: Monthly
         yearly: Yearly
+        weekly: Weekly
+        biweekly: Biweekly
         one_time: One-time
+        days: Every N days
+      interval_days: Interval (days)
+      create:
+        success: Income source added.
+      update:
+        success: Income source updated.
+      destroy:
+        success: Income source removed.
     recurring_payment:
       form:
         name: Name
@@ -68,7 +78,17 @@ en:
       frequencies:
         monthly: Monthly
         yearly: Yearly
+        weekly: Weekly
+        biweekly: Biweekly
         one_time: One-time
+        days: Every N days
+      interval_days: Interval (days)
+      create:
+        success: Recurring payment added.
+      update:
+        success: Recurring payment updated.
+      destroy:
+        success: Recurring payment removed.
     entry:
       form:
         name: Name
@@ -78,5 +98,17 @@ en:
         save: Save
         create: Add entry
       amount_help: Positive is income, negative is spending.
+      create:
+        success: Entry added.
+      update:
+        success: Entry updated.
+      destroy:
+        success: Entry removed.
+    create:
+      success: Forecast created.
+    update:
+      success: Forecast updated.
+    destroy:
+      success: Forecast deleted.
     errors:
       not_found: That forecast no longer exists.

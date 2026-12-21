@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -1127,6 +1127,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_120000) do
     t.date "end_date"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "interval_frequency"
+    t.integer "interval_days"
     t.index ["forecast_id"], name: "index_forecast_income_sources_on_forecast_id"
     t.index ["frequency"], name: "index_forecast_income_sources_on_frequency"
   end
@@ -1141,6 +1143,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_120000) do
     t.date "end_date"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "interval_frequency"
+    t.integer "interval_days"
     t.index ["forecast_id"], name: "index_forecast_recurring_payments_on_forecast_id"
     t.index ["frequency"], name: "index_forecast_recurring_payments_on_frequency"
   end
