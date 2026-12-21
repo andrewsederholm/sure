@@ -53,6 +53,13 @@
       <div class="divide-y divide-subdued">
         <% @points.each_with_index do |point, idx| %>
           <% detail_id = "projection-month-#{idx}" %>
+          <%# The month header row is a flex row: the expander button spans the
+              full row (its own flex child) and the totals sit inside it. Nesting
+              a <button> directly inside another <button> is invalid HTML — the
+              browser tears the inner one out of the parent (floating the numbers
+              mid-screen) and the parent swallows the click, so the row never
+              expanded. The button wraps the whole row and the totals live in a
+              plain <span> inside it. %>
           <button type="button"
                   class="w-full px-4 py-2.5 flex items-center justify-between gap-3 text-sm hover:bg-container-hover transition-colors"
                   data-controller="row-expander"
@@ -60,14 +67,14 @@
                   aria-expanded="false"
                   aria-controls="<%= detail_id %>">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="lucide lucide-chevron-right transition-transform" aria-hidden="true"></span>
+              <span class="lucide lucide-chevron-right transition-transform" data-row-expander-chevron aria-hidden="true"></span>
               <span class="font-medium text-primary"><%= l(point.month, format: "%B %Y") %></span>
             </div>
-            <div class="flex items-center gap-4 shrink-0 text-right tabular-nums">
+            <span class="flex items-center gap-4 shrink-0 text-right tabular-nums">
               <span class="text-success privacy-sensitive"><%= format_money(point.income) %></span>
               <span class="text-primary privacy-sensitive"><%= format_money(point.spending) %></span>
               <span class="font-medium text-primary privacy-sensitive"><%= format_money(point.balance) %></span>
-            </div>
+            </span>
           </button>
           <div id="<%= detail_id %>" hidden class="px-4 pb-3">
             <% if point.events.empty? %>
