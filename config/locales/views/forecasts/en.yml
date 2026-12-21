@@ -37,6 +37,9 @@ en:
       spending: Spending
       net: Net
       balance: Balance
+      date: Date
+      amount: Amount
+      entry: Entry
       totals:
         income: Total income
         spending: Total spending

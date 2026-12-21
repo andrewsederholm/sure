@@ -50,57 +50,7 @@
     <% if @points.empty? %>
       <p class="px-4 py-6 text-sm text-secondary"><%= t("forecasts.show.empty_projection") %></p>
     <% else %>
-      <div class="divide-y divide-subdued">
-        <% @points.each_with_index do |point, idx| %>
-          <% detail_id = "projection-month-#{idx}" %>
-          <%# The month header row is a flex row: the expander button spans the
-              full row (its own flex child) and the totals sit inside it. Nesting
-              a <button> directly inside another <button> is invalid HTML — the
-              browser tears the inner one out of the parent (floating the numbers
-              mid-screen) and the parent swallows the click, so the row never
-              expanded. The button wraps the whole row and the totals live in a
-              plain <span> inside it. %>
-          <button type="button"
-                  class="w-full px-4 py-2.5 flex items-center justify-between gap-3 text-sm hover:bg-container-hover transition-colors"
-                  data-controller="row-expander"
-                  data-action="row-expander#toggle"
-                  aria-expanded="false"
-                  aria-controls="<%= detail_id %>">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="lucide lucide-chevron-right transition-transform" data-row-expander-chevron aria-hidden="true"></span>
-              <span class="font-medium text-primary"><%= l(point.month, format: "%B %Y") %></span>
-            </div>
-            <span class="flex items-center gap-4 shrink-0 text-right tabular-nums">
-              <span class="text-success privacy-sensitive"><%= format_money(point.income) %></span>
-              <span class="text-primary privacy-sensitive"><%= format_money(point.spending) %></span>
-              <span class="font-medium text-primary privacy-sensitive"><%= format_money(point.balance) %></span>
-            </span>
-          </button>
-          <div id="<%= detail_id %>" hidden class="px-4 pb-3">
-            <% if point.events.empty? %>
-              <p class="text-xs text-secondary py-2"><%= t("forecasts.show.no_events") %></p>
-            <% else %>
-              <ul class="divide-y divide-subdued">
-                <% point.events.each do |event| %>
-                  <li class="py-2 flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                      <p class="text-sm text-primary truncate"><%= event.name %></p>
-                      <p class="text-xs text-secondary tabular-nums">
-                        <%= l(event.date, format: :short_with_year) %>
-                        · <%= t("forecasts.show.event_kind.#{event.kind}") %>
-                      </p>
-                    </div>
-                    <div class="text-right shrink-0 tabular-nums">
-                      <p class="text-sm font-medium <%= event.amount.negative? ? "text-primary" : "text-success" %> privacy-sensitive"><%= format_money(event.amount) %></p>
-                      <p class="text-xs text-secondary privacy-sensitive"><%= t("forecasts.show.balance_after") %> <%= format_money(event.balance_after) %></p>
-                    </div>
-                  </li>
-                <% end %>
-              </ul>
-            <% end %>
-          </div>
-        <% end %>
-      </div>
+      <%= render "forecasts/projection_table" %>
     <% end %>
   </section>
 

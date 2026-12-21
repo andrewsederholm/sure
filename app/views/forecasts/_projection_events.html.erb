@@ -1,0 +1,26 @@
+<%# One projection month's events, as a nested DS::Table inside the month's
+    detail row. Columns: the event, its signed amount, and the running balance
+    after it is absorbed. %>
+
+<% if events.empty? %>
+  <p class="px-4 py-3 text-xs text-secondary"><%= t("forecasts.show.no_events") %></p>
+<% else %>
+  <%= render DS::Table.new(rows: events) do |table| %>
+    <% table.with_column(t("forecasts.show.date")) do |event| %>
+      <span class="text-secondary tabular-nums"><%= l(event.date, format: :short_with_year) %></span>
+    <% end %>
+
+    <% table.with_column(t("forecasts.show.entry")) do |event| %>
+      <p class="text-primary"><%= event.name %></p>
+      <p class="text-xs text-secondary"><%= t("forecasts.show.event_kind.#{event.kind}") %></p>
+    <% end %>
+
+    <% table.with_column(t("forecasts.show.amount"), numeric: true) do |event| %>
+      <span class="privacy-sensitive <%= event.amount.negative? ? "text-primary" : "text-success" %>"><%= format_money(event.amount) %></span>
+    <% end %>
+
+    <% table.with_column(t("forecasts.show.balance_after"), numeric: true) do |event| %>
+      <span class="text-secondary privacy-sensitive"><%= format_money(event.balance_after) %></span>
+    <% end %>
+  <% end %>
+<% end %>

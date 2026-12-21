@@ -1,0 +1,35 @@
+<%# Monthly projection table. Uses DS::Table so the columns are labelled, the
+    money columns are right-aligned with tabular figures, and each month row can
+    expand into its events. Mirrors the pattern in portfolios/_holdings.html.erb. %>
+
+<%= render DS::Table.new(
+      rows: @points,
+      id: "projection-months",
+      row_detail: ->(point) { render("forecasts/projection_events", events: point.events) }
+    ) do |table| %>
+  <% table.with_column(t("forecasts.show.month"), row_header: true) do |point, index| %>
+    <div class="flex items-center gap-2">
+      <%= render DS::Button.new(
+            variant: :icon,
+            size: :sm,
+            icon: "chevron-right",
+            class: "shrink-0 transition-transform",
+            data: { controller: "row-expander", action: "row-expander#toggle" },
+            aria: { expanded: false, controls: table.row_detail_id(index), label: t("forecasts.show.projection") }
+          ) %>
+      <span class="font-medium text-primary"><%= l(point.month, format: "%B %Y") %></span>
+    </div>
+  <% end %>
+
+  <% table.with_column(t("forecasts.show.totals.income"), numeric: true) do |point| %>
+    <span class="text-success privacy-sensitive"><%= format_money(point.income) %></span>
+  <% end %>
+
+  <% table.with_column(t("forecasts.show.totals.spending"), numeric: true) do |point| %>
+    <span class="text-primary privacy-sensitive"><%= format_money(point.spending) %></span>
+  <% end %>
+
+  <% table.with_column(t("forecasts.show.totals.net"), numeric: true) do |point| %>
+    <span class="privacy-sensitive <%= point.balance.negative? ? "text-primary" : "text-success" %>"><%= format_money(point.balance) %></span>
+  <% end %>
+<% end %>
